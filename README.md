@@ -1,46 +1,55 @@
-# Task 1: Bike Sharing Demand (Regression)
+# Task 2: Bank Term Deposit (Classification)
 
-**Goal:** predict the number of bikes rented in one hour from weather and calendar data.
+**Goal:** predict whether a client will subscribe to a term deposit (`y`: yes / no).
 
 ## Dataset
 
-Seoul Bike Sharing Demand: 8,760 hourly records, 14 columns, no missing values or duplicates.
-Target: `Rented Bike Count`.
+Bank Marketing (`bank-full.csv`): 45,211 records, 17 columns.
+The classes are imbalanced: 39,922 “no” against 5,289 “yes” (about 11.7% positive).
 
 ## Files
 
 | File | Purpose |
 |------|---------|
-| `regression.ipynb` | EDA, preprocessing, train/test split |
-| `models.ipynb` | Trains and evaluates six models |
-| `results.ipynb` | Comparison charts and conclusion |
-| `seoul+bike+sharing+demand/` | Raw data |
+| `classification.ipynb` | EDA, preprocessing, train/test split |
+| `models.ipynb` | Trains six models, tunes Random Forest, saves it |
+| `results.ipynb` | Metric comparison and charts |
+| `bank+marketing/` | Raw data |
 | `X_train.csv`, `X_test.csv`, `y_train.csv`, `y_test.csv` | Prepared splits |
-| `model_results.csv` | Test predictions of every model |
+| `classification_results.csv` | Test predictions of the six base models |
+| `model_comparison.csv` | Metrics of all models |
+| `best_model.pkl` | Tuned Random Forest, used by the app |
 
-Run the notebooks in this order: `regression` → `models` → `results`.
+Run the notebooks in this order: `classification` → `models` → `results`.
 
 ## Preprocessing
 
-- Extracted `Month` and `Day` (day of week) from `Date`, then dropped `Date`.
-- One-hot encoded the categorical columns (`drop_first=True`), giving 16 features.
-- Split 80/20 **without shuffling** (7,008 train, 1,752 test), so the model is tested on the latest period.
-- Scaled features for SVR and KNN only.
+- Dropped `duration`: the call length is only known after the call, so it would leak the answer.
+- One-hot encoded the categorical columns (`drop_first=True`), giving 41 features.
+- Stratified 80/20 split (`random_state=42`): 36,168 train, 9,043 test.
+- Scaled features for Logistic Regression, KNN and SVM.
 
 ## Results
 
-| Model | MAE | RMSE | R² |
-|-------|-----|------|----|
-| **Random Forest** | **218.84** | **317.73** | **0.732** |
-| Gradient Boosting | 260.83 | 366.55 | 0.643 |
-| Decision Tree | 253.03 | 374.84 | 0.626 |
-| Linear Regression | 310.88 | 409.07 | 0.555 |
-| KNN (k=5) | 350.57 | 486.70 | 0.370 |
-| SVR | 424.71 | 566.93 | 0.146 |
+| Model | Accuracy | Precision | Recall | F1 |
+|-------|----------|-----------|--------|----|
+| Naive Bayes | 85.12% | 38.04% | **43.29%** | **0.405** |
+| KNN | 89.00% | 56.66% | 25.33% | 0.350 |
+| Random Forest | 89.44% | 63.66% | 22.68% | 0.334 |
+| Random Forest (tuned) | **89.51%** | 66.47% | 20.79% | 0.317 |
+| Decision Tree | 83.03% | 29.74% | 33.08% | 0.313 |
+| SVM | 89.42% | 65.07% | 20.61% | 0.313 |
+| Logistic Regression | 89.35% | **66.67%** | 17.96% | 0.283 |
 
-**Conclusion:** Random Forest (100 trees) performed best on all three metrics.
+Tuning used `GridSearchCV` (3 folds, scored on F1). Best parameters: `n_estimators=100`, `max_depth=20`.
 
-## Notes and possible improvements
+## How to read this
 
-- Linear Regression and Gradient Boosting can predict negative counts; clipping at 0 would help.
-- Hyperparameter tuning with `TimeSeriesSplit` has not been tried yet.
+- Accuracy is misleading here: always answering “no” already gives about 88.3%.
+- Naive Bayes has the best F1 and Recall.
+- The saved model (tuned Random Forest) has high precision but finds only about 21% of real subscribers.
+
+## Possible improvements
+
+- Use `class_weight="balanced"` or oversampling (SMOTE, training data only).
+- Lower the decision threshold to catch more subscribers.
