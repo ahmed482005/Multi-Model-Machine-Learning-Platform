@@ -1,55 +1,97 @@
-# Task 2: Bank Term Deposit (Classification)
+ Multi-Model Machine Learning Platform
 
-**Goal:** predict whether a client will subscribe to a term deposit (`y`: yes / no).
+An interactive Machine Learning platform that combines three different machine learning tasks in one application: **Regression, Classification, and Image Classification**.
 
-## Dataset
+ Project Overview
 
-Bank Marketing (`bank-full.csv`): 45,211 records, 17 columns.
-The classes are imbalanced: 39,922 “no” against 5,289 “yes” (about 11.7% positive).
+This project demonstrates the development, training, and evaluation of machine learning models using three different datasets. Each project includes data preprocessing, model experimentation, performance evaluation, and results analysis.
 
-## Files
+ Projects
 
-| File | Purpose |
-|------|---------|
-| `classification.ipynb` | EDA, preprocessing, train/test split |
-| `models.ipynb` | Trains six models, tunes Random Forest, saves it |
-| `results.ipynb` | Metric comparison and charts |
-| `bank+marketing/` | Raw data |
-| `X_train.csv`, `X_test.csv`, `y_train.csv`, `y_test.csv` | Prepared splits |
-| `classification_results.csv` | Test predictions of the six base models |
-| `model_comparison.csv` | Metrics of all models |
-| `best_model.pkl` | Tuned Random Forest, used by the app |
+ 1. Regression – Seoul Bike Sharing Demand
 
-Run the notebooks in this order: `classification` → `models` → `results`.
+- Goal: Predict the number of bike rentals based on different factors.
+- Dataset: Seoul Bike Sharing Demand.
+- Best Model: Random Forest Regressor.
+- R² Score: 0.732.
 
-## Preprocessing
+ 2. Classification – Bank Marketing
 
-- Dropped `duration`: the call length is only known after the call, so it would leak the answer.
-- One-hot encoded the categorical columns (`drop_first=True`), giving 41 features.
-- Stratified 80/20 split (`random_state=42`): 36,168 train, 9,043 test.
-- Scaled features for Logistic Regression, KNN and SVM.
+- Goal: Predict whether a customer will subscribe to a term deposit.
+- Dataset: Bank Marketing.
+- Best Model: Naive Bayes.
+- F1 Score: 0.405.
 
-## Results
+ 3. Image Classification – Fashion-MNIST
 
-| Model | Accuracy | Precision | Recall | F1 |
-|-------|----------|-----------|--------|----|
-| Naive Bayes | 85.12% | 38.04% | **43.29%** | **0.405** |
-| KNN | 89.00% | 56.66% | 25.33% | 0.350 |
-| Random Forest | 89.44% | 63.66% | 22.68% | 0.334 |
-| Random Forest (tuned) | **89.51%** | 66.47% | 20.79% | 0.317 |
-| Decision Tree | 83.03% | 29.74% | 33.08% | 0.313 |
-| SVM | 89.42% | 65.07% | 20.61% | 0.313 |
-| Logistic Regression | 89.35% | **66.67%** | 17.96% | 0.283 |
+- Goal: Classify fashion images into different clothing categories.
+- Dataset: Fashion-MNIST.
+- Deep Learning Experiments: Convolutional Neural Networks (CNN).
+- Application Model: Tuned Support Vector Machine (SVM).
+- Accuracy: 90.22%.
 
-Tuning used `GridSearchCV` (3 folds, scored on F1). Best parameters: `n_estimators=100`, `max_depth=20`.
+ Interactive Application
 
-## How to read this
+The project includes a unified **Streamlit application** that brings the three machine learning tasks together in one interface.
 
-- Accuracy is misleading here: always answering “no” already gives about 88.3%.
-- Naive Bayes has the best F1 and Recall.
-- The saved model (tuned Random Forest) has high precision but finds only about 21% of real subscribers.
+Users can explore the different tasks and interact with the models through the application.
 
-## Possible improvements
+ Technologies Used
 
-- Use `class_weight="balanced"` or oversampling (SMOTE, training data only).
-- Lower the decision threshold to catch more subscribers.
+- Programming Language: Python
+- Data Processing: Pandas, NumPy
+- Machine Learning: Scikit-learn
+- Deep Learning: TensorFlow / Keras
+- Data Visualization: Matplotlib, Seaborn
+- Application Framework: Streamlit
+- Development Environment: Jupyter Notebook
+
+ Repository Structure
+
+```text
+Multi-Model-Machine-Learning-Platform/
+│
+├── App.py
+│
+├── project 1 regression/
+│   ├── regression.ipynb
+│   ├── models.ipynb
+│   ├── results.ipynb
+│   └── README.md
+│
+├── project 2 classification/
+│   ├── classification.ipynb
+│   ├── models.ipynb
+│   ├── results.ipynb
+│   └── README.md
+│
+├── project 3 image classification/
+│   ├── fashion_mnist.ipynb
+│   ├── models.ipynb
+│   ├── results.ipynb
+│   ├── model_comparison.csv
+│   └── test_image.png
+│
+├── README.md
+└── .gitignore
+```
+
+ Project Highlights
+
+- Developed three machine learning projects using different datasets.
+- Compared multiple models and evaluated their performance.
+- Applied data preprocessing and feature engineering techniques.
+- Explored both traditional machine learning and deep learning approaches.
+- Integrated the projects into one interactive application.
+
+---
+ Pre-trained Models
+
+- [Bank Marketing Classification Model](https://huggingface.co/A7med48/bank-marketing-classification-model)
+- [Fashion-MNIST SVM Model](https://huggingface.co/A7med48/fashion-mnist-svm-model)
+
+
+
+Author: Ahmed Abdelhamed
+
+GitHub: [ahmed482005](https://github.com/ahmed482005)
