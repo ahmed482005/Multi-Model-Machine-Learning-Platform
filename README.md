@@ -1,119 +1,46 @@
-# Multi-Model Machine Learning Platform
+# Task 1: Bike Sharing Demand (Regression)
 
-An integrated Machine Learning platform that brings together three different ML applications: **Regression, Classification, and Image Classification**. The project combines data preprocessing, model training, evaluation, and interactive predictions through a unified Streamlit interface.
+**Goal:** predict the number of bikes rented in one hour from weather and calendar data.
 
-## Project Overview
+## Dataset
 
-This project explores three real-world Machine Learning tasks using different datasets and algorithms. Each task has its own workflow, experiments, and evaluation results, while the main Streamlit application provides a single interface to access all three.
+Seoul Bike Sharing Demand: 8,760 hourly records, 14 columns, no missing values or duplicates.
+Target: `Rented Bike Count`.
 
-## Projects & Results
+## Files
 
-| # | Project | Dataset | Model / Approach | Test Result |
-|---|---|---|---|---|
-| 1 | Regression | Seoul Bike Sharing Demand | Random Forest | R² = 0.732 |
-| 2 | Classification | Bank Marketing | Naive Bayes | F1 = 0.405 |
-| 3 | Image Classification | Fashion-MNIST | CNN (Notebook) / Tuned SVM (App) | Accuracy = 90.22% |
+| File | Purpose |
+|------|---------|
+| `regression.ipynb` | EDA, preprocessing, train/test split |
+| `models.ipynb` | Trains and evaluates six models |
+| `results.ipynb` | Comparison charts and conclusion |
+| `seoul+bike+sharing+demand/` | Raw data |
+| `X_train.csv`, `X_test.csv`, `y_train.csv`, `y_test.csv` | Prepared splits |
+| `model_results.csv` | Test predictions of every model |
 
-### 1. Regression — Seoul Bike Sharing Demand
-- Predicting bike-sharing demand using regression techniques.
-- Exploring and evaluating different models.
-- Best reported model: Random Forest.
-- Test R² Score: **0.732**.
+Run the notebooks in this order: `regression` → `models` → `results`.
 
-### 2. Classification — Bank Marketing
-- Building a classification workflow using the Bank Marketing dataset.
-- Comparing multiple classification models.
-- Naive Bayes achieved an F1-score of **0.405**.
+## Preprocessing
 
-### 3. Image Classification — Fashion-MNIST
-- Classifying fashion images into their corresponding categories.
-- Experimenting with CNN models in the notebook.
-- The Streamlit application uses a tuned SVM model.
-- Test Accuracy: **90.22%**.
+- Extracted `Month` and `Day` (day of week) from `Date`, then dropped `Date`.
+- One-hot encoded the categorical columns (`drop_first=True`), giving 16 features.
+- Split 80/20 **without shuffling** (7,008 train, 1,752 test), so the model is tested on the latest period.
+- Scaled features for SVR and KNN only.
 
-## Streamlit Application
+## Results
 
-The project includes a unified Streamlit application that brings the three tasks together in one interface.
+| Model | MAE | RMSE | R² |
+|-------|-----|------|----|
+| **Random Forest** | **218.84** | **317.73** | **0.732** |
+| Gradient Boosting | 260.83 | 366.55 | 0.643 |
+| Decision Tree | 253.03 | 374.84 | 0.626 |
+| Linear Regression | 310.88 | 409.07 | 0.555 |
+| KNN (k=5) | 350.57 | 486.70 | 0.370 |
+| SVR | 424.71 | 566.93 | 0.146 |
 
-To launch the application locally:
+**Conclusion:** Random Forest (100 trees) performed best on all three metrics.
 
-```bash
-streamlit run App.py
-```
+## Notes and possible improvements
 
-Choose the desired ML task from the sidebar and interact with its interface.
-
-## Pre-trained Models
-
-The trained models for the Classification and Image Classification tasks are hosted separately on Hugging Face:
-
-- [Bank Marketing Classification Model](https://huggingface.co/A7med48/bank-marketing-classification-model)
-- [Fashion-MNIST SVM Model](https://huggingface.co/A7med48/fashion-mnist-svm-model)
-
-## Technologies & Tools
-
-- Python 3.12
-- Pandas & NumPy
-- Scikit-learn
-- TensorFlow / Keras
-- Joblib
-- Matplotlib & Seaborn
-- Streamlit
-- Jupyter Notebook
-- Hugging Face
-
-## Repository Structure
-
-```text
-Multi-Model-Machine-Learning-Platform/
-│
-├── App.py
-│
-├── project 1 regression/
-│   ├── models.ipynb
-│   ├── regression.ipynb
-│   ├── results.ipynb
-│   └── README.md
-│
-├── project 2 classification/
-│   ├── classification.ipynb
-│   ├── models.ipynb
-│   ├── results.ipynb
-│   └── README.md
-│
-├── project 3 image classification/
-│   ├── fashion_mnist.ipynb
-│   ├── models.ipynb
-│   ├── results.ipynb
-│   └── README.md
-│
-└── README.md
-```
-
-## Installation & Setup
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/ahmed482005/Multi-Model-Machine-Learning-Platform.git
-```
-
-2. Navigate to the project directory:
-
-```bash
-cd Multi-Model-Machine-Learning-Platform
-```
-
-3. Install the required libraries:
-
-```bash
-pip install streamlit pandas numpy scikit-learn joblib pillow matplotlib seaborn jupyter tensorflow
-```
-
-**Note:** TensorFlow is mainly required for the Image Classification notebooks.
-
-## Author
-
-**Ahmed Abdelhamed**
-
-Machine Learning & Data Science Projects
+- Linear Regression and Gradient Boosting can predict negative counts; clipping at 0 would help.
+- Hyperparameter tuning with `TimeSeriesSplit` has not been tried yet.
