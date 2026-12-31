@@ -1,0 +1,7 @@
+Model,Accuracy
+ANN,87.3
+CNN,90.22
+SVM,88.28
+ANN Tuned,86.9
+CNN Tuned,89.3
+SVM Tuned,90.02
